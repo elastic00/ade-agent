@@ -1,0 +1,246 @@
+{
+  "info": {
+    "name": "ADE Agent API Collection",
+    "description": "Complete API collection for ADE Agent application including bills, logging, and webhook endpoints",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "App",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": ["{{baseUrl}}"],
+              "path": [""]
+            },
+            "description": "Basic health check endpoint to verify the API is running"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Bills",
+      "item": [
+        {
+          "name": "Create Bill",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"billNumber\": \"BILL-001\",\n  \"customerName\": \"John Doe\",\n  \"amount\": 1500.50,\n  \"metadata\": {\n    \"invoiceDate\": \"2024-01-15\",\n    \"dueDate\": \"2024-02-15\",\n    \"description\": \"Monthly service charge\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/bills",
+              "host": ["{{baseUrl}}"],
+              "path": ["bills"]
+            },
+            "description": "Create a new bill record"
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Bills",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bills",
+              "host": ["{{baseUrl}}"],
+              "path": ["bills"]
+            },
+            "description": "Retrieve all bills from the system"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Bills by Bill Number",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bills/number/BILL-001",
+              "host": ["{{baseUrl}}"],
+              "path": ["bills", "number", "BILL-001"]
+            },
+            "description": "Retrieve bills by specific bill number"
+          },
+          "response": []
+        },
+        {
+          "name": "Mark Bill as Paid",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/bills/number/{{billNumber}}/mark-paid",
+              "host": ["{{baseUrl}}"],
+              "path": ["bills", "number", "{{billNumber}}", "mark-paid"],
+              "variable": [
+                {
+                  "key": "billNumber",
+                  "value": "BILL-001",
+                  "description": "Customer bill number"
+                }
+              ]
+            },
+            "description": "Mark a specific bill as paid using bill number"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Logging",
+      "item": [
+        {
+          "name": "Get Error Logs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/errors?limit=100",
+              "host": ["{{baseUrl}}"],
+              "path": ["errors"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "100"
+                }
+              ]
+            },
+            "description": "Retrieve error logs with optional limit parameter"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Info Logs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/logs?limit=50",
+              "host": ["{{baseUrl}}"],
+              "path": ["logs"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            },
+            "description": "Retrieve info logs with optional limit parameter"
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Logs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/all?limit=200",
+              "host": ["{{baseUrl}}"],
+              "path": ["all"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "200"
+                }
+              ]
+            },
+            "description": "Retrieve all logs (both error and info) with optional limit parameter"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Webhook",
+      "item": [
+        {
+          "name": "GitHub Webhook",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-hub-signature",
+                "value": "sha1=abc123def456...",
+                "description": "GitHub webhook signature for verification"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ref\": \"refs/heads/main\",\n  \"before\": \"abc123def456\",\n  \"after\": \"def456abc123\",\n  \"repository\": {\n    \"id\": 123456789,\n    \"name\": \"ade-agent\",\n    \"full_name\": \"mizaniya-pay/ade-agent\",\n    \"private\": false,\n    \"html_url\": \"https://github.com/mizaniya-pay/ade-agent\"\n  },\n  \"pusher\": {\n    \"name\": \"developer\",\n    \"email\": \"developer@example.com\"\n  },\n  \"commits\": [\n    {\n      \"id\": \"def456abc123\",\n      \"message\": \"Update API endpoints\",\n      \"timestamp\": \"2024-01-15T10:30:00Z\",\n      \"url\": \"https://github.com/mizaniya-pay/ade-agent/commit/def456abc123\",\n      \"author\": {\n        \"name\": \"Developer\",\n        \"email\": \"developer@example.com\"\n      }\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/webhook/github",
+              "host": ["{{baseUrl}}"],
+              "path": ["webhook", "github"]
+            },
+            "description": "Handle GitHub webhook events for repository updates"
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "exec": [
+          "console.log('Request started at: ' + new Date().toISOString());"
+        ],
+        "type": "text/javascript"
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "exec": [
+          "pm.test(\"Status code is 200\", function () {",
+          "    pm.response.to.have.status(200);",
+          "});",
+          "",
+          "pm.test(\"Response time is acceptable\", function () {",
+          "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+          "});"
+        ],
+        "type": "text/javascript"
+      }
+    }
+  ],
+  "auth": null
+}
