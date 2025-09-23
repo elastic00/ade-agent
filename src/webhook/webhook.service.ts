@@ -39,11 +39,13 @@ export class WebhookService {
       // Verify the webhook signature
       const payloadString = JSON.stringify(payload);
       const isValid = this.verifySignature(payloadString, signature);
+
       if (!isValid) {
         const errorMessage = 'Invalid webhook signature';
         this.loggingService.logError(errorMessage);
         throw new Error(errorMessage);
       }
+      
       if (payload.zen) {
         return 'Ping received - webhook is active';
       }
@@ -64,7 +66,7 @@ export class WebhookService {
       this.loggingService.logInfo(`Received GitHub push event: ${payload.repository.full_name} - ${payload.after?.substring(0, 7) || 'unknown commit'}`);
 
       // Execute the deployment script
-      await this.deployChanges();
+      this.deployChanges();
       return 'Deployment successful';
     } catch (error) {
       const errorMessage = `Error handling GitHub webhook: ${error.message}`;
