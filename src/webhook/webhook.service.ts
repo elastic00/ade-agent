@@ -84,7 +84,7 @@ export class WebhookService {
       
       // Restart the application with PM2
       this.loggingService.logInfo('Restarting application with PM2');
-      const { stdout: pm2Output } = await execAsync('pm2 restart bill-management-system || pm2 start dist/main.js --name bill-management-system');
+      const { stdout: pm2Output } = await execAsync('npx pm2 restart bill-management-system || npx pm2 start dist/main.js --name bill-management-system');
       this.loggingService.logInfo(`PM2 restart output: ${pm2Output}`);
       
       this.loggingService.logInfo('Deployment completed successfully');
