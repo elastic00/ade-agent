@@ -1,7 +1,7 @@
 module.exports = {
   apps: [
     {
-      name: 'bill-management-system',
+      name: 'ade-agent',
       script: 'dist/main.js',
       instances: 1,
       autorestart: true,

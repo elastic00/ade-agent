@@ -195,7 +195,7 @@
                 "value": "application/json"
               },
               {
-                "key": "x-hub-signature",
+                "key": "X-Hub-Signature",
                 "value": "sha1=abc123def456...",
                 "description": "GitHub webhook signature for verification"
               }

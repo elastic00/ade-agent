@@ -10,8 +10,10 @@ export class WebhookController {
   async handleGitHubWebhook(
     @Body() payload: any,
     @Headers('x-hub-signature') signature: string,
+    @Headers('x-github-event') githubEvent: string,
   ): Promise<{ message: string }> {
     try {
+      console.log('GitHub Event Type:', githubEvent);
       const result = await this.webhookService.handleGitHubWebhook(payload, signature);
       return { message: result };
     } catch (error) {
