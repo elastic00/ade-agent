@@ -7,6 +7,7 @@ import { DatabaseModule } from './database/database.module';
 import { BillsModule } from './bills/bills.module';
 import { LoggingModule } from './logging/logging.module';
 import { WebhookModule } from './webhook/webhook.module';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { WebhookModule } from './webhook/webhook.module';
     BillsModule,
     LoggingModule,
     WebhookModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -32,6 +32,25 @@ export class BillsController {
     }
   }
 
+  @Get('external')
+  async fetchFromExternalApi(): Promise<{ message: string; data: any[] }> {
+    try {
+      const externalBills = await this.billsService.fetchBillsFromExternalApi();
+      return {
+        message: 'Bills fetched successfully from external API',
+        data: externalBills,
+      };
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+      throw new HttpException(
+        `Failed to fetch bills from external API: ${error.message}`,
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
+    }
+  }
+
   @Get('number/:billNumber')
   async findByBillNumber(@Param('billNumber') billNumber: string): Promise<Bill[]> {
     try {

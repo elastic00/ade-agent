@@ -20,6 +20,11 @@ export const Constants = {
   
   // External API
   EXTERNAL_API_URL: process.env.EXTERNAL_API_URL || 'https://example.com/api/bills',
+  EXTERNAL_API_AUTH_URL: process.env.EXTERNAL_API_AUTH_URL || 'https://example.com/api/auth',
+  EXTERNAL_API_USERNAME: process.env.EXTERNAL_API_USERNAME,
+  EXTERNAL_API_PASSWORD: process.env.EXTERNAL_API_PASSWORD,
+  EXTERNAL_API_CLIENT_ID: process.env.EXTERNAL_API_CLIENT_ID,
+  EXTERNAL_API_CLIENT_SECRET: process.env.EXTERNAL_API_CLIENT_SECRET,
   
   // Webhook
   WEBHOOK_SECRET: process.env.WEBHOOK_SECRET || 'default_webhook_secret',
