@@ -52,7 +52,7 @@ export class AuthService {
         client_secret: this.configService.get<string>('EXTERNAL_API_CLIENT_SECRET'),
       }, {
         headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
+          'Content-Type': 'application/json',
         },
       });
 

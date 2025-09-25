@@ -46,9 +46,9 @@ export class BillsService {
   /**
    * Fetch bills from external API using authentication
    */
-  async fetchBillsFromExternalApi(): Promise<any[]> {
+  async fetchBillsFromExternalApi(subscriptionNumber: string): Promise<any> {
     try {
-      this.logger.log('Fetching bills from external API');
+      this.logger.log(`Fetching bills from external API for subscription: ${subscriptionNumber}`);
 
       const externalApiUrl = this.configService.get<string>('EXTERNAL_API_URL');
 
@@ -56,15 +56,22 @@ export class BillsService {
         throw new Error('EXTERNAL_API_URL not configured');
       }
 
+      if (!subscriptionNumber || subscriptionNumber.length !== 12) {
+        throw new Error('Subscription number is required and must be 12 digits');
+      }
+
       // Get authentication headers
       const authHeaders = await this.authService.getAuthHeaders();
 
       const response = await axios.get(externalApiUrl, {
         headers: authHeaders,
+        params: {
+          subscriptionNumber: subscriptionNumber
+        }
       });
 
-      this.logger.log(`Successfully fetched ${response.data?.length || 0} bills from external API`);
-      return response.data || [];
+      this.logger.log(`Successfully fetched bills from external API for subscription: ${subscriptionNumber}`);
+      return response.data || {};
 
     } catch (error) {
       this.logger.error('Error fetching bills from external API', error.stack);

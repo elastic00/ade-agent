@@ -190,11 +190,18 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/bills/external",
+              "raw": "{{baseUrl}}/bills/external?subscriptionNumber=020101RM0052",
               "host": ["{{baseUrl}}"],
-              "path": ["bills", "external"]
+              "path": ["bills", "external"],
+              "query": [
+                {
+                  "key": "subscriptionNumber",
+                  "value": "020101RM0052",
+                  "description": "12-digit subscription number"
+                }
+              ]
             },
-            "description": "Fetch bills from external API using authentication"
+            "description": "Fetch bills from external API using authentication and subscription number"
           },
           "response": [],
           "event": [
@@ -209,7 +216,9 @@
                   "pm.test(\"Response contains external bills data\", function () {",
                   "    var jsonData = pm.response.json();",
                   "    pm.expect(jsonData.message).to.be.a('string');",
-                  "    pm.expect(jsonData.data).to.be.an('array');",
+                  "    pm.expect(jsonData.data).to.be.an('object');",
+                  "    pm.expect(jsonData.data.subscriptionNumber).to.be.a('string');",
+                  "    pm.expect(jsonData.data.invoices).to.be.an('array');",
                   "});"
                 ],
                 "type": "text/javascript"
