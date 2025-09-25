@@ -9,6 +9,7 @@ import FormData from 'form-data';
 import { Bill, BillDocument } from './schemas/bill.schema';
 import { CreateBillDto } from './dto/create-bill.dto';
 import { Constants } from '../common/constants';
+import { AuthService } from '../auth/auth.service';
 
 @Injectable()
 export class BillsService {
@@ -18,6 +19,7 @@ export class BillsService {
     @InjectModel(Bill.name, Constants.DATABASE_CONNECTION)
     private billModel: Model<BillDocument>,
     private configService: ConfigService,
+    private authService: AuthService,
   ) { }
 
   async create(createBillDto: CreateBillDto): Promise<Bill> {
@@ -42,8 +44,50 @@ export class BillsService {
   }
 
   /**
-   * @TEMPORARY
-   * upload txt blob using form data req
+   * Fetch bills from external API using authentication
+   */
+  async fetchBillsFromExternalApi(subscriptionNumber: string): Promise<any> {
+    try {
+      this.logger.log(`Fetching bills from external API for subscription: ${subscriptionNumber}`);
+
+      const externalApiUrl = this.configService.get<string>('EXTERNAL_API_URL');
+
+      if (!externalApiUrl) {
+        throw new Error('EXTERNAL_API_URL not configured');
+      }
+
+      if (!subscriptionNumber || subscriptionNumber.length !== 12) {
+        throw new Error('Subscription number is required and must be 12 digits');
+      }
+
+      // Get authentication headers
+      const authHeaders = await this.authService.getAuthHeaders();
+
+      const response = await axios.get(externalApiUrl, {
+        headers: authHeaders,
+        params: {
+          subscriptionNumber: subscriptionNumber
+        }
+      });
+
+      this.logger.log(`Successfully fetched bills from external API for subscription: ${subscriptionNumber}`);
+      return response.data || {};
+
+    } catch (error) {
+      this.logger.error('Error fetching bills from external API', error.stack);
+      
+      // Clear token if authentication failed
+      if (error.response?.status === 401) {
+        this.authService.clearToken();
+        this.logger.warn('Authentication token cleared due to 401 error');
+      }
+      
+      throw error;
+    }
+  }
+
+  /**
+   * Send daily paid bills report to external API with authentication
    * @returns 
    */
   @Cron(Constants.DAILY_REPORT_CRON)
@@ -84,6 +128,9 @@ export class BillsService {
         return;
       }
 
+      // Get authentication headers
+      const authHeaders = await this.authService.getAuthHeaders();
+
       // Create form data with the text file
       const formData = new FormData();
       const fileName = `paid_bills_${new Date().toISOString().split('T')[0]}.txt`;
@@ -94,13 +141,26 @@ export class BillsService {
       formData.append('date', new Date().toISOString());
       formData.append('billCount', paidBills.length.toString());
 
+      // Combine auth headers with form data headers
+      const headers = {
+        ...authHeaders,
+        ...formData.getHeaders(),
+      };
+
       await axios.post(externalApiUrl, formData, {
-        headers: formData.getHeaders(),
+        headers,
       });
 
-      this.logger.log(`Daily paid bills report sent successfully as form data. Bills: ${paidBills.length}`);
+      this.logger.log(`Daily paid bills report sent successfully with authentication. Bills: ${paidBills.length}`);
     } catch (error) {
       this.logger.error('Error sending daily paid bills report', error.stack);
+      
+      // Clear token if authentication failed
+      if (error.response?.status === 401) {
+        this.authService.clearToken();
+        this.logger.warn('Authentication token cleared due to 401 error');
+      }
+      
       throw error;
     }
   }

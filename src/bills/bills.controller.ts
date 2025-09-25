@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Patch, HttpException, HttpStatus } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Patch, HttpException, HttpStatus, Query } from '@nestjs/common';
 import { BillsService } from './bills.service';
 import { CreateBillDto } from './dto/create-bill.dto';
 import { Bill } from './schemas/bill.schema';
@@ -27,6 +27,32 @@ export class BillsController {
     } catch (error) {
       throw new HttpException(
         `Failed to fetch bills: ${error.message}`,
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
+    }
+  }
+
+  @Get('external')
+  async fetchFromExternalApi(@Query('subscriptionNumber') subscriptionNumber: string): Promise<{ message: string; data: any }> {
+    try {
+      if (!subscriptionNumber) {
+        throw new HttpException(
+          'Subscription number is required',
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+
+      const externalBills = await this.billsService.fetchBillsFromExternalApi(subscriptionNumber);
+      return {
+        message: 'Bills fetched successfully from external API',
+        data: externalBills,
+      };
+    } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+      throw new HttpException(
+        `Failed to fetch bills from external API: ${error.message}`,
         HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }
